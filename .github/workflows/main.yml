@@ -1,0 +1,24 @@
+name: ARM Android Sandbox
+
+# This allows you to manually trigger the workflow from the GitHub UI
+on:
+  workflow_dispatch: 
+
+jobs:
+  build-and-run:
+    # This specifically requests the free 4-core ARM64 runner
+    runs-on: ubuntu-24.04-arm 
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies (Docker & ADB)
+        run: |
+          sudo apt update
+          sudo apt install -y adb wget curl unzip docker.io
+
+      - name: Start tmate session (SSH Access)
+        # This keeps the server alive and opens the SSH tunnel
+        uses: mxschmitt/action-tmate@v3
+        timeout-minutes: 360 # Kills the server automatically after 6 hours to prevent abuse
